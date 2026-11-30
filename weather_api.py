@@ -38,4 +38,6 @@ def get_weather():
         print("天氣資料取得失敗：", e)
         return None
 
+if __name__ == "__main__":
+    get_weather()
 
