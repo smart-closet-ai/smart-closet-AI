@@ -1,4 +1,5 @@
 import random
+from weather_api import get_weather
 from database import (
     init_db,
     add_cloth_item,
