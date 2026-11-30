@@ -138,10 +138,18 @@ def recommend_outfit_ui():
 
     use_api = input("需要自動抓取今天的天氣嗎？(輸入 Y 自動抓取，輸入 N 手動輸入氣溫): ").strip().upper()
     if use_api == "Y":
-        print("☁️ 正在連線氣象局抓取天氣...")
-        current_temp = 22
-    else:
-        current_temp = input("請手動輸入現在氣溫 (例如: 22): ").strip()
+
+    print("☁️ 正在連線 OpenWeatherMap 抓取天氣...")
+
+    current_temp = get_weather()
+
+    if current_temp is None:
+        print("⚠️ 天氣取得失敗，請手動輸入氣溫")
+        current_temp = input("請輸入現在氣溫：").strip()
+
+else:
+
+    current_temp = input("請手動輸入現在氣溫 (例如: 22): ").strip()
 
     occasion = input("請問今天要去什麼場合？(休閒、正裝、運動、上學、上班、逛街、旅遊): ").strip()
 
