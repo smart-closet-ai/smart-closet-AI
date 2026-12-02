@@ -1,5 +1,6 @@
 
 import matplotlib.pyplot as plt
+
 # 定義衣櫃色彩分析函式
 def show_color_chart(counts):
 
