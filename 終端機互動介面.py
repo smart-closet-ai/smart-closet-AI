@@ -1,6 +1,7 @@
 import random
 from weather_api import get_weather
 from color_chart import show_color_chart
+from image_display import show_outfit
 from database import (
     init_db,
     add_cloth_item,
@@ -161,6 +162,8 @@ def recommend_outfit_ui():
     summary = format_outfit_summary(result)
 
     print(f"\n🎉 搭配完成！為您推薦：{summary}")
+    outfit_list = [item for item in result.values() if isinstance(item, dict)]
+    show_outfit(outfit_list)
 
 
 def show_chart_ui():
