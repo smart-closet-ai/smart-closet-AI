@@ -169,7 +169,7 @@ def show_chart_ui():
     if not counts:
         print("目前衣櫃裡還沒有衣物喔！")
         return
-
+    show_color_chart(counts)
     total = sum(counts.values())
     print(f"目前衣櫃共有 {total} 件衣物，顏色分布如下：")
     for color, cnt in counts.items():
