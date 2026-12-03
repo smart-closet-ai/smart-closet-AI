@@ -1,5 +1,6 @@
 import random
 from weather_api import get_weather
+from color_chart import show_color_chart
 from database import (
     init_db,
     add_cloth_item,
