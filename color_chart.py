@@ -1,5 +1,5 @@
-
 import matplotlib.pyplot as plt
+import time
 
 # 定義衣櫃色彩分析函式
 def show_color_chart(counts):
@@ -98,3 +98,6 @@ def show_color_chart(counts):
 
     # 顯示圓餅圖
     plt.show()
+
+    # 預留輸出介面更新時間
+    time.sleep(1)
