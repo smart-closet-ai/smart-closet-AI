@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 import time
 
 # 定義衣櫃色彩分析函式
@@ -9,42 +10,69 @@ def show_color_chart(counts):
         print("目前衣櫃內沒有衣物，請先新增衣物！")
         return
 
-    # 取出衣物顏色名稱
-    labels = list(counts.keys())
-
-    # 取出各顏色的衣物數量
-    sizes = list(counts.values())
-
     # 建立衣物顏色與色碼的對照字典
+    # 同一色系內依照由淺至深排列
     color_map = {
-        "黑": "#000000",
+        # 中性色系
         "白": "#FFFFFF",
-        "米白": "#F4EBD6",
-        "灰": "#A0A0A0",
         "淺灰": "#D3D3D3",
+        "灰": "#A0A0A0",
         "深灰": "#656565",
-        "紅": "#D32F2F",
-        "酒紅": "#800020",
-        "橘": "#F28C28",
-        "黃": "#F4D03F",
-        "淺黃": "#FFF4B0",
-        "綠": "#4CAF50",
-        "深綠": "#205C40",
-        "軍綠": "#6B7045",
-        "藍": "#3269B1",
-        "淺藍": "#A7D0E9",
-        "深藍": "#19376D",
-        "牛仔藍": "#466484",
-        "紫": "#9370DB",
-        "深紫": "#59316B",
-        "粉": "#F4A6C1",
-        "粉紅": "#F4A6C1",
+        "黑": "#000000",
+
+        # 大地色系
+        "米白": "#F4EBD6",
+        "米": "#E8DCC4",
+        "杏": "#EED5B7",
+        "卡其": "#C3AB7D",
         "咖啡": "#795548",
         "深咖啡": "#4E342E",
-        "卡其": "#C3AB7D",
-        "米": "#E8DCC4",
-        "杏": "#EED5B7"
+
+        # 粉紅與紅色系
+        "粉": "#F4A6C1",
+        "粉紅": "#F4A6C1",
+        "紅": "#D32F2F",
+        "酒紅": "#800020",
+
+        # 黃色與橘色系
+        "淺黃": "#FFF4B0",
+        "黃": "#F4D03F",
+        "橘": "#F28C28",
+
+        # 綠色系
+        "綠": "#4CAF50",
+        "軍綠": "#6B7045",
+        "深綠": "#205C40",
+
+        # 藍色系
+        "淺藍": "#A7D0E9",
+        "藍": "#3269B1",
+        "牛仔藍": "#466484",
+        "深藍": "#19376D",
+
+        # 紫色系
+        "紫": "#9370DB",
+        "深紫": "#59316B"
     }
+
+    # 建立空字典，用來儲存排序後的顏色及數量
+    sorted_counts = {}
+
+    # 依照color_map中的顏色順序逐一檢查
+    for color in color_map:
+        if color in counts:
+            sorted_counts[color] = counts[color]
+
+    # 若有未定義在color_map中的顏色，放到最後
+    for color in counts:
+        if color not in sorted_counts:
+            sorted_counts[color] = counts[color]
+
+    # 取出排序後的衣物顏色名稱
+    labels = list(sorted_counts.keys())
+
+    # 取出排序後的各顏色衣物數量
+    sizes = list(sorted_counts.values())
 
     # 建立空串列，用來儲存色碼
     colors = []
@@ -59,45 +87,41 @@ def show_color_chart(counts):
     # 計算衣物總數
     total = sum(sizes)
 
-    # 建立空串列，用來儲存新的標籤
-    new_labels = []
-
-    # 將顏色名稱及衣物數量組合
-    for i in range(len(labels)):
-        new_label = f"{labels[i]}（{sizes[i]} 件）"
-        new_labels.append(new_label)
-
     # 設定圖表大小
-    plt.figure(figsize=(7, 7))
+    plt.figure(figsize=(10, 5))
 
-    # 繪製圓餅圖
-    wedges, texts, autotexts = plt.pie(
+    # 繪製水平長條圖
+    plt.barh(
+        labels,
         sizes,
-        labels=new_labels,
-        colors=colors,
-        autopct="%1.1f%%",
-        wedgeprops={"edgecolor": "gray"}
+        color=colors,
+        edgecolor="gray"
     )
 
-    # 建立需要使用白色百分比文字的深色衣物清單
-    dark_colors = [
-        "黑", "深灰", "紅", "酒紅",
-        "深綠", "軍綠", "藍", "深藍",
-        "牛仔藍", "深紫", "咖啡", "深咖啡"
-    ]
-
-    # 依照衣物顏色調整百分比文字
-    for i in range(len(labels)):
-        if labels[i] in dark_colors:
-            autotexts[i].set_color("white")
-        else:
-            autotexts[i].set_color("black")
+    # 反轉Y軸，使顏色按照設定順序由上至下排列
+    plt.gca().invert_yaxis()
 
     # 設定圖表標題
     plt.title(f"我的衣櫃色彩分布（共 {total} 件衣物）")
 
-    # 顯示圓餅圖
+    # 設定X軸名稱
+    plt.xlabel("衣物件數")
+
+    # 設定X軸刻度只顯示整數
+    plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True))
+
+    # 加入X軸的淺灰色垂直格線
+    plt.grid(axis="x", linestyle="--", alpha=0.3)
+
+    # 將格線置於長條圖後方
+    plt.gca().set_axisbelow(True)
+
+    # 自動調整圖表版面
+    plt.tight_layout()
+
+    # 顯示水平長條圖
     plt.show()
 
     # 預留輸出介面更新時間
     time.sleep(1)
+ 
