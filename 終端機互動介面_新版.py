@@ -103,7 +103,7 @@ def main():
         print("=" * 50)
         print("1. ➕ 新增衣物到衣櫃 (手動標籤)")
         print("2. ✨ 幫我搭配今日穿搭 (演算法推薦)")
-        print("3. 📊 查看我的衣櫃色彩分析 (圓餅圖)")
+        print("3. 📊 查看我的衣櫃色彩分析 (統計圖)")
         print("4. ❌ 離開系統")
         print("-" * 50)
 
@@ -279,8 +279,7 @@ def show_chart_ui():
     total = sum(counts.values())
     print(f"目前衣櫃共有 {total} 件衣物，顏色分布如下：")
     for color, cnt in counts.items():
-        pct = (cnt / total) * 100
-        print(f"  - {color}色：{cnt} 件 ({pct:.1f}%)")
+        print(f"  - {color}色：{cnt} 件")
 
 
 if __name__ == "__main__":
