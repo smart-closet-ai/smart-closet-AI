@@ -280,15 +280,6 @@ def show_chart_ui():
         st.pyplot(fig)
         plt.close(fig)
 
-    total = sum(counts.values())
-    st.markdown(f"**目前衣櫃共有 {total} 件衣物，顏色分布如下：**")
-    table_rows = [
-        {"顏色": f"{color}色", "件數": cnt, "占比": f"{(cnt / total) * 100:.1f}%"}
-        for color, cnt in counts.items()
-    ]
-    st.table(table_rows)
-
-
 def main():
     st.set_page_config(
         page_title="智慧衣櫃穿搭推薦系統",
