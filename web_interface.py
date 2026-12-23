@@ -20,7 +20,7 @@ from database import (
 BASE_DIR = Path(__file__).resolve().parent
 IMAGES_DIR = BASE_DIR / "images"
 
-# 統一合法選項（與原版終端機程式一致）
+# 統一合法選項
 TYPE_OPTIONS = {
     "1": "上衣",
     "2": "下著",
@@ -28,10 +28,30 @@ TYPE_OPTIONS = {
     "4": "飾品",
 }
 
-SUB_TYPES = [
-    "T恤", "短袖", "打底衫", "襯衫",
-    "毛衣", "套裝", "外套", "短褲",
-    "短裙", "長褲", "長裙", "飾品",
+# 依衣物大類連動的細分種類對照表
+SUB_TYPE_MAP = {
+    "1": ["T恤", "短袖", "打底衫", "襯衫", "毛衣", "套裝"],
+    "2": ["短褲", "短裙", "長褲", "長裙"],
+    "3": ["外套"],
+    "4": ["飾品"],
+}
+
+# 與 color_chart.py 色碼表完全對齊的合法顏色清單（依色系由淺至深）
+VALID_COLORS = [
+    # 中性色系
+    "白", "淺灰", "灰", "深灰", "黑",
+    # 大地色系
+    "米白", "米", "杏", "卡其", "咖啡", "深咖啡",
+    # 粉紅與紅色系
+    "粉紅", "紅", "酒紅",
+    # 黃色與橘色系
+    "淺黃", "黃", "橘",
+    # 綠色系
+    "綠", "軍綠", "深綠",
+    # 藍色系
+    "淺藍", "藍", "牛仔藍", "深藍",
+    # 紫色系
+    "紫", "深紫",
 ]
 
 VALID_SEASONS = ["春", "夏", "秋", "冬"]
@@ -162,34 +182,30 @@ def show_outfit_web(result):
 def add_clothes_ui():
     st.subheader("➕ 新增衣物到衣櫃")
 
-    with st.form("add_clothes_form", clear_on_submit=True):
-        col1, col2 = st.columns(2)
+    # 不使用 st.form，讓「衣物大類」切換時能即時連動更新「細分種類」
+    col1, col2 = st.columns(2)
 
-        with col1:
-            c_type_code = st.selectbox(
-                "衣物大類",
-                options=list(TYPE_OPTIONS.keys()),
-                format_func=lambda k: f"{k}. {TYPE_OPTIONS[k]}",
-            )
-            clothes = st.selectbox("衣物細分種類", SUB_TYPES)
-            color = st.text_input("衣物顏色（例如：黑、白、紅、藍）")
+    with col1:
+        c_type_code = st.selectbox(
+            "衣物大類",
+            options=list(TYPE_OPTIONS.keys()),
+            format_func=lambda k: f"{k}. {TYPE_OPTIONS[k]}",
+        )
+        clothes = st.selectbox(
+            "衣物細分種類",
+            options=SUB_TYPE_MAP[c_type_code],
+        )
+        color = st.selectbox("衣物顏色", VALID_COLORS)
 
-        with col2:
-            season = st.selectbox("適合季節", VALID_SEASONS)
-            occasion = st.selectbox("適合場合", VALID_OCCASIONS)
-            uploaded_file = st.file_uploader(
-                "上傳衣物圖片（選填，支援 jpg / jpeg / png）",
-                type=["jpg", "jpeg", "png"],
-            )
+    with col2:
+        season = st.selectbox("適合季節", VALID_SEASONS)
+        occasion = st.selectbox("適合場合", VALID_OCCASIONS)
+        uploaded_file = st.file_uploader(
+            "上傳衣物圖片（選填，支援 jpg / jpeg / png）",
+            type=["jpg", "jpeg", "png"],
+        )
 
-        submitted = st.form_submit_button("✅ 存入衣櫃資料庫", type="primary")
-
-    if submitted:
-        clean_color = color.strip()
-        if not (clean_color and all(ch.isalpha() or ch.isspace() for ch in clean_color)):
-            st.error("⚠️ 請輸入有效的顏色文字，不可空白或含數字、符號。")
-            return
-
+    if st.button("✅ 存入衣櫃資料庫", type="primary"):
         img_name = ""
         if uploaded_file is not None:
             IMAGES_DIR.mkdir(exist_ok=True)
@@ -197,10 +213,10 @@ def add_clothes_ui():
             with open(IMAGES_DIR / img_name, "wb") as f:
                 f.write(uploaded_file.getbuffer())
 
-        new_id = add_cloth_item(c_type_code, clothes, clean_color, season, occasion, img_name)
+        new_id = add_cloth_item(c_type_code, clothes, color, season, occasion, img_name)
         st.success(
             f"✅ 已存入資料庫（編號 #{new_id}）："
-            f"【{season}季 - {occasion}場合】的【{clean_color}色{clothes}】"
+            f"【{season}季 - {occasion}場合】的【{color}色{clothes}】"
         )
 
 
@@ -279,6 +295,7 @@ def show_chart_ui():
     for fig in captured_figs:
         st.pyplot(fig)
         plt.close(fig)
+
 
 def main():
     st.set_page_config(
