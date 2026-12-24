@@ -210,7 +210,7 @@ def add_clothes_ui():
         # 選擇衣物色系
         color_group = st.selectbox(
             "衣物色系",
-            options=list(COLOR_GROUP_MAP.())
+            options=list(COLOR_GROUP_MAP.keys())
         )
         # 依照色系連動顯示細分顏色
         color = st.selectbox(
