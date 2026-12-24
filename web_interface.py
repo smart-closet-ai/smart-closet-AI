@@ -36,7 +36,7 @@ SUB_TYPE_MAP = {
     "4": ["飾品"],
 }
 
-# 新增衣物下拉選單（保留白與黑方便標註，色彩分析時會自動歸類為7大色系）
+# 新增衣物下拉選單
 VALID_COLORS = {
     "中性色系":["白", "淺灰", "灰", "深灰", "黑"],
     "大地色系":["米白", "米", "杏", "卡其", "咖啡", "深咖啡"],
@@ -210,12 +210,12 @@ def add_clothes_ui():
         # 選擇衣物色系
         color_group = st.selectbox(
             "衣物色系",
-            options=list(COLOR_GROUP_MAP.keys())
+            options=list(VALID_COLORS.keys())
         )
         # 依照色系連動顯示細分顏色
         color = st.selectbox(
             "衣物顏色",
-            options=COLOR_GROUP_MAP[color_group]
+            options=VALID_COLORS[color_group]
         )
 
     with col2:
