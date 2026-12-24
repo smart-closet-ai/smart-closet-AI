@@ -47,32 +47,12 @@ VALID_COLORS = {
     "紫色系":["紫", "深紫"]
 }
 
-# 將資料庫中的細分顏色（包含12件預設衣物與舊資料）自動歸併為7大色系
-# 使用 color_chart.py 對應鍵名確保正確上色（黑白灰自動對應淺灰色 #CCCCCC）
-COLOR_TO_SEVEN_GROUPS = {
-    # 1. 中性色系 -> 黑白灰
-    "白": "黑白灰", "淺灰": "黑白灰", "灰": "黑白灰", "深灰": "黑白灰", "黑": "黑白灰", "黑白灰": "黑白灰",
-    # 2. 大地色系 -> 卡其
-    "米白": "卡其", "米": "卡其", "杏": "卡其", "卡其": "卡其", "咖啡": "卡其", "深咖啡": "卡其",
-    # 3. 粉紅與紅色系 -> 紅
-    "粉": "紅", "粉紅": "紅", "紅": "紅", "酒紅": "紅",
-    # 4. 黃色與橘色系 -> 黃
-    "淺黃": "黃", "黃": "黃", "橘": "黃",
-    # 5. 綠色系 -> 綠
-    "綠": "綠", "軍綠": "綠", "深綠": "綠",
-    # 6. 藍色系 -> 藍
-    "淺藍": "藍", "藍": "藍", "牛仔藍": "藍", "深藍": "藍",
-    # 7. 紫色系 -> 紫
-    "紫": "紫", "深紫": "紫",
-}
-
 VALID_SEASONS = ["春", "夏", "秋", "冬"]
 
 VALID_OCCASIONS = [
     "休閒", "正裝", "運動", "上學",
     "上班", "逛街", "旅遊",
 ]
-
 
 def recommend_outfit(temp, occasion, wardrobe):
     """
@@ -286,24 +266,12 @@ def recommend_outfit_ui():
         st.success(f"🎉 搭配完成（氣溫 {current_temp}°C ＋ {occasion}場合）！為您推薦：{summary}")
         show_outfit_web(result)
 
-
-def group_counts_to_seven(counts):
-    """將細分顏色統計自動合併為7大色系，避免出現零碎顏色"""
-    grouped = {}
-    for color, cnt in counts.items():
-        group_name = COLOR_TO_SEVEN_GROUPS.get(str(color).strip(), "黑白灰")
-        grouped[group_name] = grouped.get(group_name, 0) + cnt
-    return grouped
-
-
 def show_chart_ui():
     st.subheader("📊 衣櫃色彩分析")
-    raw_counts = get_color_counts()
-    if not raw_counts:
+    counts = get_color_counts()
+    if not counts:
         st.info("目前衣櫃裡還沒有衣物喔！")
         return
-
-    counts = raw_counts
 
     # 設定中文字型，避免網頁或 Colab 顯示亂碼
     plt.rcParams["font.sans-serif"] = [
