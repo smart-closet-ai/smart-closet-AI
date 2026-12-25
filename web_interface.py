@@ -261,20 +261,33 @@ def recommend_outfit_ui():
 
 def show_chart_ui():
     st.subheader("📊 衣櫃色彩分析")
+
+    # 取得衣櫃資料庫中的顏色統計
     counts = get_color_counts()
+
+    # 若衣櫃沒有衣物，顯示提示
     if not counts:
         st.info("目前衣櫃裡還沒有衣物喔！")
         return
 
-    # 設定中文字型，避免網頁或 Colab 顯示亂碼
+    # 設定中文字型
     plt.rcParams["font.sans-serif"] = [
-        "WenQuanYi Zen Hei", "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "DejaVu Sans"
+        "WenQuanYi Zen Hei",
+        "Microsoft JhengHei",
+        "PingFang TC",
+        "Noto Sans CJK TC",
+        "DejaVu Sans"
     ]
+
     plt.rcParams["axes.unicode_minus"] = False
 
-    # 不修改 color_chart.py：攔截 plt.show()，直接將原本畫好的圖表顯示在網頁上
-    captured_figs = []
-    original_show = plt.show
+    # 產生七大色系水平長條圖
+    fig = show_color_chart(counts, show=False)
+
+    # 在網頁上顯示圖表並釋放資源
+    if fig is not None:
+        st.pyplot(fig)
+        plt.close(fig)
 
     def _capture_show(*args, **kwargs):
         captured_figs.append(plt.gcf())
