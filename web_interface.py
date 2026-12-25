@@ -289,20 +289,6 @@ def show_chart_ui():
         st.pyplot(fig)
         plt.close(fig)
 
-    def _capture_show(*args, **kwargs):
-        captured_figs.append(plt.gcf())
-
-    plt.show = _capture_show
-    try:
-        show_color_chart(counts)
-    finally:
-        plt.show = original_show
-
-    for fig in captured_figs:
-        st.pyplot(fig)
-        plt.close(fig)
-
-
 def main():
     st.set_page_config(
         page_title="智慧衣櫃穿搭推薦系統",
