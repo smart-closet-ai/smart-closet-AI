@@ -1,127 +1,123 @@
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
-import time
+
 
 # 定義衣櫃色彩分析函式
-def show_color_chart(counts):
+def show_color_chart(counts, show=True):
 
     # 如果衣櫃內沒有任何衣物，則提醒使用者
     if len(counts) == 0 or sum(counts.values()) == 0:
         print("目前衣櫃內沒有衣物，請先新增衣物！")
         return
 
-    # 建立衣物顏色與色碼的對照字典
-    # 同一色系內依照由淺至深排列
-    color_map = {
-        # 中性色系
-        "白": "#FFFFFF",
-        "淺灰": "#D3D3D3",
-        "灰": "#A0A0A0",
-        "深灰": "#656565",
-        "黑": "#000000",
-
-        # 大地色系
-        "米白": "#F4EBD6",
-        "米": "#E8DCC4",
-        "杏": "#EED5B7",
-        "卡其": "#C3AB7D",
-        "咖啡": "#795548",
-        "深咖啡": "#4E342E",
-
-        # 粉紅與紅色系
-        "粉": "#F4A6C1",
-        "粉紅": "#F4A6C1",
-        "紅": "#D32F2F",
-        "酒紅": "#800020",
-
-        # 黃色與橘色系
-        "淺黃": "#FFF4B0",
-        "黃": "#F4D03F",
-        "橘": "#F28C28",
-
-        # 綠色系
-        "綠": "#4CAF50",
-        "軍綠": "#6B7045",
-        "深綠": "#205C40",
-
-        # 藍色系
-        "淺藍": "#A7D0E9",
-        "藍": "#3269B1",
-        "牛仔藍": "#466484",
-        "深藍": "#19376D",
-
-        # 紫色系
-        "紫": "#9370DB",
-        "深紫": "#59316B"
+    # 建立七大色系與細分顏色的對照字典
+    color_groups = {
+        "中性色系": ["白", "淺灰", "灰", "深灰", "黑", "黑白灰"],
+        "大地色系": ["米白", "米", "杏", "卡其", "咖啡", "深咖啡"],
+        "紅粉色系": ["粉", "紅", "酒紅"],
+        "黃橘色系": ["淺黃", "黃", "橘"],
+        "綠色系": ["綠", "軍綠", "深綠"],
+        "藍色系": ["淺藍", "藍", "牛仔藍", "深藍"],
+        "紫色系": ["紫", "深紫"]
     }
 
-    # 建立空字典，用來儲存排序後的顏色及數量
-    sorted_counts = {}
+    # 建立七大色系與代表色碼的對照字典
+    color_map = {
+        "中性色系": "#CCCCCC",
+        "大地色系": "#C3AB7D",
+        "紅粉色系": "#D32F2F",
+        "黃橘色系": "#F4D03F",
+        "綠色系": "#4CAF50",
+        "藍色系": "#3269B1",
+        "紫色系": "#9370DB"
+    }
 
-    # 依照color_map中的顏色順序逐一檢查
-    for color in color_map:
-        if color in counts:
-            sorted_counts[color] = counts[color]
+    # 建立空字典，儲存各色系的衣物數量
+    grouped_counts = {}
 
-    # 若有未定義在color_map中的顏色，放到最後
-    for color in counts:
-        if color not in sorted_counts:
-            sorted_counts[color] = counts[color]
+    # 依序統計各色系的衣物件數
+    for group, color_list in color_groups.items():
 
-    # 取出排序後的衣物顏色名稱
-    labels = list(sorted_counts.keys())
+        grouped_counts[group] = 0
 
-    # 取出排序後的各顏色衣物數量
-    sizes = list(sorted_counts.values())
+        for color in color_list:
+            grouped_counts[group] += counts.get(color, 0)
+
+    # 取出色系名稱
+    labels = list(grouped_counts.keys())
+
+    # 取出各色系的衣物數量
+    sizes = list(grouped_counts.values())
 
     # 建立空串列，用來儲存色碼
     colors = []
 
-    # 逐一取得衣物對應的色碼
-    for color in labels:
-        if color in color_map:
-            colors.append(color_map[color])
-        else:
-            colors.append("#CCCCCC")
+    # 逐一取得各色系對應的色碼
+    for group in labels:
+        colors.append(color_map[group])
 
     # 計算衣物總數
-    total = sum(sizes)
+    total = sum(counts.values())
 
-    # 設定圖表大小
-    plt.figure(figsize=(10, 5))
+    # 建立圖表物件並設定圖表大小
+    fig, ax = plt.subplots(figsize=(10, 5))
 
     # 繪製水平長條圖
-    plt.barh(
+    ax.barh(
         labels,
         sizes,
         color=colors,
-        edgecolor="gray"
+        edgecolor="gray",
+        height=0.6
     )
 
-    # 反轉Y軸，使顏色按照設定順序由上至下排列
-    plt.gca().invert_yaxis()
+    # 如果色系的衣物件數為 0，則顯示數字 0
+    for i in range(len(sizes)):
+        if sizes[i] == 0:
+            ax.annotate(
+                "0",
+                xy=(0, i),
+                xytext=(5, 0),
+                textcoords="offset points",
+                va="center",
+                color="gray"
+            )
+
+    # 反轉 Y 軸，使色系依照設定順序由上至下排列
+    ax.invert_yaxis()
 
     # 設定圖表標題
-    plt.title(f"我的衣櫃色彩分布（共 {total} 件衣物）")
+    title = f"我的衣櫃色系分布（共 {total} 件衣物）"
 
-    # 設定X軸名稱
-    plt.xlabel("衣物件數")
+    # 若有無法歸類的舊資料，顯示未分類件數
+    unknown_count = total - sum(sizes)
 
-    # 設定X軸刻度只顯示整數
-    plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True))
+    if unknown_count > 0:
+        title += f"\n其中 {unknown_count} 件尚未分類"
 
-    # 加入X軸的淺灰色垂直格線
-    plt.grid(axis="x", linestyle="--", alpha=0.3)
+    ax.set_title(title)
+
+    # 設定 X 軸名稱
+    ax.set_xlabel("衣物件數")
+
+    # 設定 X 軸範圍
+    ax.set_xlim(0, max(1, max(sizes)) * 1.1)
+
+    # 設定 X 軸刻度只顯示整數
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+
+    # 加入 X 軸的淺灰色垂直格線
+    ax.grid(axis="x", linestyle="--", alpha=0.3)
 
     # 將格線置於長條圖後方
-    plt.gca().set_axisbelow(True)
+    ax.set_axisbelow(True)
 
     # 自動調整圖表版面
-    plt.tight_layout()
+    fig.tight_layout()
 
-    # 顯示水平長條圖
-    plt.show()
+    # 終端機版本直接顯示圖表
+    if show:
+        plt.show()
 
-    # 預留輸出介面更新時間
-    time.sleep(1)
- 
+    # 回傳圖表物件
+    return fig
