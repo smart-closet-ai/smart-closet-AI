@@ -37,15 +37,16 @@ SUB_TYPE_MAP = {
 }
 
 # 新增衣物下拉選單
-VALID_COLORS = {
-    "中性色系":["白", "淺灰", "灰", "深灰", "黑"],
-    "大地色系":["米白", "米", "杏", "卡其", "咖啡", "深咖啡"],
-    "紅粉色系":["粉紅", "紅", "酒紅"],
-    "黃橘色系":["淺黃", "黃", "橘"],
-    "綠色系":["綠", "軍綠", "深綠"],
-    "藍色系":["淺藍", "藍", "牛仔藍", "深藍"],
-    "紫色系":["紫", "深紫"]
-}
+VALID_COLORS = [
+    "白", 
+    "黑",
+    "卡其",
+    "紅",
+    "黃",
+    "綠",
+    "藍",
+    "紫"
+ ]
 
 VALID_SEASONS = ["春", "夏", "秋", "冬"]
 
@@ -187,16 +188,8 @@ def add_clothes_ui():
             "衣物細分種類",
             options=SUB_TYPE_MAP[c_type_code],
         )
-        # 選擇衣物色系
-        color_group = st.selectbox(
-            "衣物色系",
-            options=list(VALID_COLORS.keys())
-        )
-        # 依照色系連動顯示細分顏色
-        color = st.selectbox(
-            "衣物顏色",
-            options=VALID_COLORS[color_group]
-        )
+        
+        color = st.selectbox("衣物顏色", VALID_COLORS)
 
     with col2:
         season = st.selectbox("適合季節", VALID_SEASONS)
